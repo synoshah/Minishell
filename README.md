@@ -1,25 +1,28 @@
-*This project has been created as part of the 42 curriculum by synoshah, jalosta-*
+# Minishell
 
-# Description
+*This project has been created as part of the 42 curriculum by synoshah, jalosta-.*
 
-*Minishell* is a project that asked us to recreate the core behaviors of the bash terminal from scratch in C.
+## Description
 
-# Instructions
+Minishell is a bare bones Unix shell written in C, modeled after Bash.
 
-Run **make** to compile. Launch the shell by running ./minishell to start using the custom shell.
+The goal was to rebuild how a terminal actually works under the hood without using `system()` or high level shortcuts. When you type a command into a terminal, a lot happens before anything runs: quotes have to be resolved, `$VAR` values expanded, pipes wired between processes, and signals handled differently depending on whether the shell is waiting at a prompt or running a child process.
 
-Clean up using *make clean*. To remove the executable, run *make fclean*.
+This project handles the full cycle manually—from reading a line of text to managing file descriptors and waiting on forked processes.
 
+### What it does
+- Reads input interactively with history support (`readline`)
+- Tokenizes input and handles single (`'`) and double (`"`) quote rules
+- Expands environment variables (`$VAR`) and the last exit status (`$?`)
+- Catches syntax errors (unclosed quotes, stray pipes, broken redirections) before executing anything
+- Handles input/output redirections (`<`, `>`, `>>`) and heredocs (`<<`)
+- Chains multiple commands together using pipes (`|`)
+- Runs built-in commands (`echo`, `cd`, `pwd`, `export`, `unset`, `env`, `exit`) directly inside the shell process when needed
+- Handles `Ctrl+C`, `Ctrl+\`, and `Ctrl+D` to match Bash behavior in interactive mode and during child execution
+
+## How it works
+
+Input moves through a straight pipeline before any command executes:
+
+```text
 shell_loop -> readline -> process_input -> lexer -> check_syntax -> parse_input -> execute_cmds
-
-# Resources
-
-Manuals for readline, execve, fork, pipe, and errno.
-
-Medium articles, Youtube videos, and the Wikipedia breakdown of bash architecture and the read–eval–print loop.
-
-Wikipedia article of Read–eval–print loop
-
-minishell_tester by LucasKuhn on git to test for edge cases.
-
-Gemini for testing and proofreading the codebase before submission.
